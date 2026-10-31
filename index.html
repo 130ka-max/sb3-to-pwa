@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 外へ出る通信は、抜けた素材を取る assets.scratch.mit.edu だけ。プレビューの再生に unsafe-eval が要る -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://assets.scratch.mit.edu; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>sb3 → PWA 変換ツール</title>
+<meta name="description" content="Scratch / TurboWarp の作品 (.sb3) を、スマホのホーム画面に追加できるアプリ (PWA) のファイルに変換します。変換はブラウザの中だけで行います。">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>sb3 → PWA 変換ツール</h1>
+  <p>Scratch や TurboWarp で作った作品（.sb3）を、iPhone や Android のホーム画面に追加できるアプリ（PWA）のファイルに変換します。
+    変換はこのブラウザの中だけで行い、作品をどこかに送ることはありません
+    （作品に入っていない Scratch の標準の音や画像があるときだけ、その素材を Scratch のサーバーから取ってきます）。</p>
+</header>
+
+<main>
+  <section id="step-file" class="card">
+    <h2><span class="num">1</span>作品を選ぶ</h2>
+    <label id="drop" class="drop" tabindex="0">
+      <input id="file" type="file" accept=".sb3" hidden>
+      <strong>ここに .sb3 ファイルをドロップ</strong>
+      <span>または、クリックしてファイルを選ぶ</span>
+    </label>
+    <div id="file-info" class="info" hidden></div>
+  </section>
+
+  <div id="workspace" hidden>
+    <section id="step-settings" class="card">
+      <h2><span class="num">2</span>アプリの設定</h2>
+      <div class="field">
+        <label for="name">アプリの名前</label>
+        <input id="name" type="text" maxlength="45" required>
+      </div>
+      <div class="field">
+        <label for="short-name">ホーム画面に出る名前 <small>（全角 6 文字くらいまで）</small></label>
+        <input id="short-name" type="text" maxlength="12" required>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="bg">背景の色 <small>（ステージのまわり）</small></label>
+          <input id="bg" type="color" value="#000000">
+        </div>
+        <div class="field">
+          <label for="theme">テーマの色 <small>（ボタン・バー）</small></label>
+          <input id="theme" type="color" value="#4c97ff">
+        </div>
+      </div>
+
+      <h3>アイコン</h3>
+      <div class="tabs" role="radiogroup" aria-label="アイコンの作り方">
+        <label><input type="radio" name="icon-type" value="text" checked> 文字から作る</label>
+        <label><input type="radio" name="icon-type" value="image"> 画像を選ぶ</label>
+        <label><input type="radio" name="icon-type" value="stage"> ステージの画面から作る</label>
+      </div>
+      <div class="icon-opts" data-for="text">
+        <div class="row">
+          <div class="field"><label for="icon-text">文字 <small>（1〜3 文字）</small></label><input id="icon-text" type="text" maxlength="3"></div>
+          <div class="field"><label for="icon-fg">文字の色</label><input id="icon-fg" type="color" value="#ffffff"></div>
+          <div class="field"><label for="icon-bg">アイコンの背景</label><input id="icon-bg" type="color" value="#4c97ff"></div>
+        </div>
+      </div>
+      <div class="icon-opts" data-for="image" hidden>
+        <div class="field"><label for="icon-file">画像ファイル <small>（正方形がおすすめ・PNG / JPEG）</small></label><input id="icon-file" type="file" accept="image/png,image/jpeg,image/webp"></div>
+      </div>
+      <div class="icon-opts" data-for="stage" hidden>
+        <p class="hint">右のプレビューで作品を動かし、アイコンにしたい画面になったら押してください。ステージの真ん中が正方形に切り取られます。</p>
+        <button id="snap" type="button" class="secondary">いまのステージの画面を使う</button>
+      </div>
+      <div class="icon-preview">
+        <canvas id="icon-canvas" width="180" height="180" aria-label="アイコンのプレビュー"></canvas>
+        <span>ホーム画面では角が丸くなります</span>
+      </div>
+    </section>
+
+    <section id="step-preview" class="card">
+      <h2><span class="num">3</span>プレビュー</h2>
+      <div class="phone"><div id="preview"></div><button id="preview-start" type="button">▶ プレビューを始める</button></div>
+      <p class="hint">パソコンではマウスで操作します。スマホでは同じところを指でタップします。</p>
+    </section>
+
+    <section id="step-download" class="card">
+      <h2><span class="num">4</span>ダウンロード</h2>
+      <button id="build" type="button" class="primary">PWA のファイルを作ってダウンロード</button>
+      <div id="build-info" class="info" hidden></div>
+      <p class="hint">ダウンロードした zip を展開し、中のファイルを全部 GitHub のリポジトリにアップロードして、GitHub Pages を有効にします。
+        手順は zip の中の README.txt にもあります。</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p>作品の再生には <a href="https://github.com/TurboWarp/packager">TurboWarp Packager</a> の Scaffolding（MPL-2.0）を使っています。
+    Scratch は MIT Media Lab の Scratch Team によるプロジェクトです。このツールは Scratch・TurboWarp の公式ツールではありません。</p>
+</footer>
+
+<script src="vendor/scaffolding-min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

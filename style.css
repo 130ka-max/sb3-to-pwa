@@ -1,0 +1,61 @@
+:root {
+  --bg: #f4f6fb; --card: #fff; --text: #1d2433; --muted: #5b6475; --line: #d9deea;
+  --accent: #4c97ff; --accent-strong: #2f6fd6; --ok: #1f8f55; --warn: #b26a00; --err: #c0392b;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #11151d; --card: #1a202b; --text: #e8ecf3; --muted: #9aa4b5; --line: #2c3442; --accent-strong: #7ab0ff; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.7 system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; }
+header, main, footer { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+header h1 { margin: 32px 0 8px; font-size: 28px; }
+header p { margin: 0 0 24px; color: var(--muted); }
+footer { color: var(--muted); font-size: 13px; padding-bottom: 32px; }
+a { color: var(--accent-strong); }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+.card h2 { margin: 0 0 16px; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+.card h3 { margin: 20px 0 8px; font-size: 16px; }
+.num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 15px; }
+
+#workspace { display: grid; grid-template-columns: 1fr 340px; gap: 0 16px; }
+#step-settings { grid-column: 1; grid-row: 1 / span 2; }
+#step-preview { grid-column: 2; grid-row: 1; }
+#step-download { grid-column: 1 / -1; }
+@media (max-width: 800px) {
+  #workspace { display: block; }
+}
+
+.drop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 40px 16px; border: 2px dashed var(--line); border-radius: 12px; cursor: pointer; text-align: center; }
+.drop span { color: var(--muted); font-size: 14px; }
+.drop.over, .drop:focus-visible { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); outline: none; }
+
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; flex: 1; min-width: 0; }
+.field label { font-weight: 600; font-size: 14px; }
+.field small { font-weight: 400; color: var(--muted); }
+.row { display: flex; gap: 12px; flex-wrap: wrap; }
+input[type=text] { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; width: 100%; }
+input[type=color] { width: 100%; height: 40px; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: transparent; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.tabs label { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 14px; cursor: pointer; }
+.tabs label:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.icon-preview { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+#icon-canvas { width: 90px; height: 90px; border-radius: 20px; border: 1px solid var(--line); }
+
+.phone { position: relative; margin: 0 auto; width: 100%; max-width: 300px; aspect-ratio: 9 / 19.5; border: 10px solid #222; border-radius: 32px; overflow: hidden; background: #000; }
+#preview { width: 100%; height: 100%; }
+#preview-start { position: absolute; inset: 0; border: 0; background: rgba(0, 0, 0, .55); color: #fff; font: 600 18px system-ui; cursor: pointer; }
+#preview-start[hidden] { display: none; }
+
+button { font: inherit; border-radius: 8px; cursor: pointer; }
+.primary { background: var(--accent); color: #fff; border: 0; padding: 12px 20px; font-weight: 700; font-size: 17px; }
+.primary:hover { background: var(--accent-strong); }
+.primary:disabled { opacity: .6; cursor: progress; }
+.secondary { background: transparent; color: var(--accent-strong); border: 1px solid var(--accent); padding: 8px 14px; }
+.hint { color: var(--muted); font-size: 14px; }
+
+.info { margin-top: 12px; font-size: 14px; }
+.info ul { margin: 4px 0; padding-left: 20px; }
+.info .ok { color: var(--ok); }
+.info .warn { color: var(--warn); }
+.info .err { color: var(--err); font-weight: 600; }
