@@ -5,7 +5,7 @@ description: sb3-to-pwa で作った PWA の zip (か展開した app/ フォル
 
 # PWA を GitHub に公開する
 
-公開の処理は `tools/publish.mjs` (`npm run pages`) がする。このスキルは、その使い方と、公開の前に必ず人に確かめる決まり。
+公開の処理は `tools/publish.mjs` (`node tools/publish.mjs`) がする。このスキルは、その使い方と、公開の前に必ず人に確かめる決まり。
 同じファイルが `.grok/skills/` (Grok Build) と `.claude/skills/` (Claude Code) にある。直すときは 2 つとも同じに直す (`npm test` が確かめる)。
 
 ## 使ってよいとき
@@ -20,10 +20,10 @@ description: sb3-to-pwa で作った PWA の zip (か展開した app/ フォル
 
 ## 手順
 
-1. 公開するものを決める。`npm run convert` で作った `out/<名前>/<名前>-pwa.zip` か `out/<名前>/app/`。.sb3 しか無ければ、先に `npm run convert` で変換する (`AGENTS.md` の手順)。
+1. 公開するものを決める。`node tools/convert.mjs` で作った `out/<名前>/<名前>-pwa.zip` か `out/<名前>/app/`。.sb3 しか無ければ、先に `node tools/convert.mjs` で変換する (`AGENTS.md` の手順)。
 2. **まず確かめるだけで実行する** (何も作らない・公開しない):
    ```
-   npm run pages -- out/neko-jump/neko-jump-pwa.zip --repo neko-jump
+   node tools/publish.mjs out/neko-jump/neko-jump-pwa.zip --repo neko-jump
    ```
    リポジトリの名前は英数字と `-` `_` `.`。分かりやすく、ほかと重ならない名前にする (例: `neko-jump`・`2026-neko-jump`)。
    `ERR ... はもうあります` と出たら、別の名前にするか、作品を直した入れ替えなら `--update` を付ける。
@@ -32,16 +32,16 @@ description: sb3-to-pwa で作った PWA の zip (か展開した app/ フォル
    `out/<名前>/check-running.png` と `icon.png` があれば一緒に見て、本名・学校名・顔写真などが出ていないかも確かめる。
 4. OK をもらったら、同じコマンドに `--yes` を付けて実行する。リポジトリを Public で作り、GitHub Pages を有効にして、開けるようになるまで待つ (2〜5 分)。
    ```
-   npm run pages -- out/neko-jump/neko-jump-pwa.zip --repo neko-jump --yes
+   node tools/publish.mjs out/neko-jump/neko-jump-pwa.zip --repo neko-jump --yes
    ```
 5. `ok 公開しました: <URL>` が出たら、その URL と、ホーム画面への追加のしかた (出力のとおり) を伝える。
    `WARN まだ開けません` (終わりのコード 2) のときは、数分後に URL を開いてもらう。
 
 ## 作品を直したとき (入れ替え)
 
-`npm run convert` で変換し直してから、`--update` を付けて同じ手順 (確かめる → OK → `--yes`)。
+`node tools/convert.mjs` で変換し直してから、`--update` を付けて同じ手順 (確かめる → OK → `--yes`)。
 ```
-npm run pages -- out/neko-jump/neko-jump-pwa.zip --repo neko-jump --update
+node tools/publish.mjs out/neko-jump/neko-jump-pwa.zip --repo neko-jump --update
 ```
 入れ替えられるのは、この道具で公開したリポジトリ (目印の `.sb3-to-pwa` ファイルがあるもの) だけ。ほかのリポジトリは中身を消さないように止まる。止まったら、別の名前で新しく作る。
 

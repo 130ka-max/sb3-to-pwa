@@ -1,8 +1,8 @@
 // コマンドで sb3 → PWA に変換する。画面のツール (index.html) を見えないブラウザで開いて同じ操作をするので、
 // できる zip は画面で作ったものと同じ。最後に、できた PWA をスマホの大きさで開いて、画面を png に保存する。
 //
-// 使い方: npm run convert -- <作品.sb3> [--name アプリ名] [--short ホーム画面の名前] [--icon text|stage|<画像>] ...
-//   くわしくは npm run convert -- --help
+// 使い方: node tools/convert.mjs <作品.sb3> [--name アプリ名] [--short ホーム画面の名前] [--icon text|stage|<画像>] ...
+//   くわしくは node tools/convert.mjs --help
 import { parseArgs } from 'node:util';
 import { existsSync, statSync } from 'node:fs';
 import { rm, mkdir, readFile, copyFile } from 'node:fs/promises';
@@ -10,7 +10,7 @@ import { resolve, basename, join, relative } from 'node:path';
 import { ROOT, launch, startServer, extractZip } from './browser.mjs';
 import { fileBase } from '../convert.js';
 
-const HELP = `使い方: npm run convert -- <作品.sb3> [オプション]
+const HELP = `使い方: node tools/convert.mjs <作品.sb3> [オプション]
 
   --name <文字>       アプリの名前 (既定: sb3 のファイル名)
   --short <文字>      ホーム画面に出る短い名前・12 文字まで (既定: 名前の最初の 6 文字)

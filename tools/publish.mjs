@@ -1,7 +1,7 @@
 // 変換した PWA (zip か展開したフォルダ) から GitHub のリポジトリを作り、GitHub Pages で公開する。
 // GitHub の操作は gh (GitHub CLI) で行う。ログインは使う人が先に `gh auth login` で済ませておく。
 //
-// 使い方: npm run pages -- <zip かフォルダ> [--repo リポジトリ名] [--update] [--yes]
+// 使い方: node tools/publish.mjs <zip かフォルダ> [--repo リポジトリ名] [--update] [--yes]
 //   --yes を付けないときは、何をするかを表示するだけで、何も作らない・公開しない。
 import { parseArgs } from 'node:util';
 import { execFileSync } from 'node:child_process';
@@ -10,9 +10,9 @@ import { tmpdir } from 'node:os';
 import { join, resolve, basename, dirname, relative, sep } from 'node:path';
 import { readZip, safeEntryName } from './zip.mjs';
 
-const HELP = `使い方: npm run pages -- <zip かフォルダ> [オプション]
+const HELP = `使い方: node tools/publish.mjs <zip かフォルダ> [オプション]
 
-  <zip かフォルダ>   npm run convert で作った <名前>-pwa.zip か、展開した app/ フォルダ
+  <zip かフォルダ>   node tools/convert.mjs で作った <名前>-pwa.zip か、展開した app/ フォルダ
   --repo <名前>      作る GitHub のリポジトリの名前 (英数字と - _ .。既定: zip の名前から -pwa を除いたもの)
   --update           もうあるリポジトリの中身を入れ替える (作品を直したとき)
   --description <文> リポジトリの説明 (作るときだけ)
@@ -97,7 +97,7 @@ async function main() {
   const src = resolve(args.positionals[0]);
   if (!existsSync(src)) fail(`見つかりません: ${src}`);
   const isDir = statSync(src).isDirectory();
-  if (!isDir && !/\.zip$/i.test(src)) fail('npm run convert で作った .zip か、展開したフォルダを指定してください');
+  if (!isDir && !/\.zip$/i.test(src)) fail('node tools/convert.mjs で作った .zip か、展開したフォルダを指定してください');
   const files = stripTop(isDir ? readFolder(src) : readZip(readFileSync(src)));
   delete files[MARK];
   delete files['.nojekyll'];
@@ -149,7 +149,7 @@ async function main() {
     }
     writeFiles(work, files);
     writeFileSync(join(work, '.nojekyll'), ''); // Pages がファイルを加工しないように
-    writeFileSync(join(work, MARK), 'このリポジトリは sb3-to-pwa (npm run pages) で公開しました。--update で中身を入れ替えます。\n');
+    writeFileSync(join(work, MARK), 'このリポジトリは sb3-to-pwa (node tools/publish.mjs) で公開しました。--update で中身を入れ替えます。\n');
     git('add', '-A');
     if (!git('status', '--porcelain')) {
       console.log('ok   中身は前と同じなので、入れ替えるものはありません');

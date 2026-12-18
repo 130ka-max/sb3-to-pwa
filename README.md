@@ -10,19 +10,20 @@ Scratch / TurboWarp の作品（.sb3）を、iPhone や Android のホーム画�
 4. 「PWA のファイルを作ってダウンロード」→ zip を展開し、中身を GitHub のリポジトリに上げて Pages を有効にする
 
 ### コマンドで変換する（AI のコーディングエージェントから使うとき）
+Windows の PowerShell では `npm run convert -- --name ...` の `--` が消えて、オプションが npm に渡ってしまう。どのシェルでも動く `node tools/convert.mjs` `node tools/publish.mjs` の形で書く（`npm run convert` `npm run pages` はオプションの無いときだけ）。
 ```bash
 npm install                      # 1 回だけ（playwright-core。ブラウザは入っている Chrome / Edge を使う）
-npm run convert -- works/作品.sb3 --name "アプリの名前" --icon-text "ア"
-npm run convert -- --help        # オプションの全部（短い名前・色・アイコンを ステージの画面 / 画像 から など）
+node tools/convert.mjs works/作品.sb3 --name "アプリの名前" --icon-text "ア"
+node tools/convert.mjs --help        # オプションの全部（短い名前・色・アイコンを ステージの画面 / 画像 から など）
 ```
 画面のツールを見えないブラウザで開いて同じ操作をするので、できる zip は画面で作ったものと同じ。出力は `out/<英数字の名前>/` に
 `<名前>-pwa.zip`・`app/`（展開したもの）・`icon.png`・`check-start.png`・`check-running.png`（できた PWA をスマホの大きさで開いた画面）。
 終わりのコードは 0 = できた、2 = できたが問題あり（素材が見つからない・PWA でエラー）、1 = 作れなかった。
 ### GitHub Pages に公開する（zip からリポジトリの作成・公開まで）
 ```bash
-npm run pages -- out/作品/作品-pwa.zip --repo リポジトリ名          # することを表示するだけ
-npm run pages -- out/作品/作品-pwa.zip --repo リポジトリ名 --yes    # Public のリポジトリを作り、Pages を有効にして、開けるまで待つ
-npm run pages -- out/作品/作品-pwa.zip --repo リポジトリ名 --update --yes   # 作品を直したときの入れ替え
+node tools/publish.mjs out/作品/作品-pwa.zip --repo リポジトリ名          # することを表示するだけ
+node tools/publish.mjs out/作品/作品-pwa.zip --repo リポジトリ名 --yes    # Public のリポジトリを作り、Pages を有効にして、開けるまで待つ
+node tools/publish.mjs out/作品/作品-pwa.zip --repo リポジトリ名 --update --yes   # 作品を直したときの入れ替え
 ```
 GitHub の操作は `gh`（GitHub CLI・先に `gh auth login`）。公開したリポジトリには目印の `.sb3-to-pwa` を置き、`--update` は目印のある
 リポジトリだけを入れ替える（ほかのリポジトリを消さないため）。エージェント用の手順はスキル `publish-pwa`
@@ -51,8 +52,8 @@ TurboWarp でステージの大きさを変えた作品（例 360×780）は、�
 | `convert.js` | 変換処理（sb3 の読み取り・素材の補充・zip の組み立て） |
 | `template/` | 出力する PWA の雛形（`index.html` の `{{...}}` を埋める・`player.js` はそのまま入れる） |
 | `vendor/scaffolding-min.js` | 作品の再生部品。`@turbowarp/packager@3.13.0` の `dist/scaffolding/` から取ったもの（sha256 `198cc472feabc376fa919d0ce7f24f19af22b41517675d9f19265dabc6841747`） |
-| `tools/convert.mjs` | コマンドで変換する（`npm run convert`）。`tools/browser.mjs` は配信とブラウザの起動（テストと共通）・`tools/serve.mjs` は `npm start` |
-| `tools/publish.mjs` `tools/zip.mjs` | GitHub のリポジトリを作って Pages で公開する（`npm run pages`）・zip を読む |
+| `tools/convert.mjs` | コマンドで変換する（`node tools/convert.mjs`）。`tools/browser.mjs` は配信とブラウザの起動（テストと共通）・`tools/serve.mjs` は `npm start` |
+| `tools/publish.mjs` `tools/zip.mjs` | GitHub のリポジトリを作って Pages で公開する（`node tools/publish.mjs`）・zip を読む |
 | `.grok/skills/` `.claude/skills/` | 公開のスキル `publish-pwa`（Grok Build 用と Claude Code 用。同じ中身） |
 | `AGENTS.md` | AI のコーディングエージェント（Grok Build など）が読む決まり |
 | `works/` `out/` | 変換する作品を置く所と、コマンドの出力（どちらも git 管理外） |
