@@ -1,3 +1,6 @@
 _proto/
 tests/out/
 node_modules/
+out/
+works/*
+!works/README.md

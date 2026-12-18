@@ -1,0 +1,17 @@
+{
+  "name": "sb3-to-pwa",
+  "private": true,
+  "type": "module",
+  "description": "Scratch / TurboWarp の作品 (.sb3) を、ホーム画面に追加できるアプリ (PWA) に変換する",
+  "license": "MIT",
+  "scripts": {
+    "convert": "node tools/convert.mjs",
+    "test": "node --test tests/unit.test.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "test:security": "node tests/security.mjs",
+    "start": "node tools/serve.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.59.1"
+  }
+}

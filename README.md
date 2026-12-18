@@ -9,6 +9,17 @@ Scratch / TurboWarp の作品（.sb3）を、iPhone や Android のホーム画�
 3. アプリの名前・色・アイコンを決め、プレビューで動きを確かめる
 4. 「PWA のファイルを作ってダウンロード」→ zip を展開し、中身を GitHub のリポジトリに上げて Pages を有効にする
 
+### コマンドで変換する（AI のコーディングエージェントから使うとき）
+```bash
+npm install                      # 1 回だけ（playwright-core。ブラウザは入っている Chrome / Edge を使う）
+npm run convert -- works/作品.sb3 --name "アプリの名前" --icon-text "ア"
+npm run convert -- --help        # オプションの全部（短い名前・色・アイコンを ステージの画面 / 画像 から など）
+```
+画面のツールを見えないブラウザで開いて同じ操作をするので、できる zip は画面で作ったものと同じ。出力は `out/<英数字の名前>/` に
+`<名前>-pwa.zip`・`app/`（展開したもの）・`icon.png`・`check-start.png`・`check-running.png`（できた PWA をスマホの大きさで開いた画面）。
+終わりのコードは 0 = できた、2 = できたが問題あり（素材が見つからない・PWA でエラー）、1 = 作れなかった。
+Grok Build などのエージェントは `AGENTS.md` を読む（子どもと作品をアプリにするときの進め方と守ること）。
+
 TurboWarp でステージの大きさを変えた作品（例 360×780）は、「高度な設定を保存する」を押してから保存した .sb3 を使う。
 大きさなどの設定はステージのコメント `_twconfig_` から読み取る。
 
@@ -30,24 +41,27 @@ TurboWarp でステージの大きさを変えた作品（例 360×780）は、�
 | `convert.js` | 変換処理（sb3 の読み取り・素材の補充・zip の組み立て） |
 | `template/` | 出力する PWA の雛形（`index.html` の `{{...}}` を埋める・`player.js` はそのまま入れる） |
 | `vendor/scaffolding-min.js` | 作品の再生部品。`@turbowarp/packager@3.13.0` の `dist/scaffolding/` から取ったもの（sha256 `198cc472feabc376fa919d0ce7f24f19af22b41517675d9f19265dabc6841747`） |
+| `tools/convert.mjs` | コマンドで変換する（`npm run convert`）。`tools/browser.mjs` は配信とブラウザの起動（テストと共通）・`tools/serve.mjs` は `npm start` |
+| `AGENTS.md` | AI のコーディングエージェント（Grok Build など）が読む決まり |
+| `works/` `out/` | 変換する作品を置く所と、コマンドの出力（どちらも git 管理外） |
 | `tests/` | `unit.test.mjs`（node:test）・`e2e.mjs` と `security.mjs`（Playwright）・`fixtures/`（`make-evil.py` が悪い sb3 を作る） |
 
-ビルドの手順は無い（静的ファイルをそのまま配信する）。
+ビルドの手順は無い（静的ファイルをそのまま配信する）。`package.json` はコマンドの変換とテストのためだけ。
 
 ## テスト
 ```bash
-node --test tests/unit.test.mjs
-node tests/e2e.mjs
-node tests/security.mjs
+npm test                 # node --test tests/unit.test.mjs
+npm run test:e2e         # node tests/e2e.mjs
+npm run test:security    # node tests/security.mjs
 ```
 `security.mjs` は、外部の拡張機能を読み込もうとする sb3・素材の名前に HTML を仕込んだ sb3・TurboWarp の設定に
 `</script>` を仕込んだ sb3 を、ツールと出力した PWA の両方で開き、仕込んだスクリプトが動かないこと・許可していない
 外部への通信が無いことを確かめる（fixtures を作り直すときは `py -3.12 -I tests/fixtures/make-evil.py`）。
 `e2e.mjs` は sb3 を選ぶ → zip をダウンロード → 展開した PWA をスマホの幅（375×812）で動かし、カウントダウン・Service Worker の保存まで確かめる。
-Playwright は `PLAYWRIGHT_MODULES`（無ければ `C:/Projects/make-slide/node_modules`）から借り、ブラウザはインストール済みの Chrome / Edge を使う。
+Playwright はこのリポの `node_modules`（`npm install`）を使い、無ければ `PLAYWRIGHT_MODULES` か `C:/Projects/make-slide/node_modules` から借り、ブラウザはインストール済みの Chrome / Edge を使う。
 抜けた素材の補充を確かめるため `assets.scratch.mit.edu` に接続する。結果の画面は `tests/out/`（git 管理外）。
 
-ローカルで画面を見るときは、リポジトリのフォルダを静的サーバーで配信する（例 `py -3.12 -m http.server 8765`）。
+ローカルで画面を見るときは、`npm start`（http://127.0.0.1:8765/）か、リポジトリのフォルダを静的サーバーで配信する（例 `py -3.12 -m http.server 8765`）。
 `file://` では Service Worker と fetch が動かない。
 
 ## セキュリティの考え方
