@@ -9,7 +9,8 @@
     "test": "node --test tests/unit.test.mjs",
     "test:e2e": "node tests/e2e.mjs",
     "test:security": "node tests/security.mjs",
-    "start": "node tools/serve.mjs"
+    "start": "node tools/serve.mjs",
+    "pages": "node tools/publish.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.59.1"

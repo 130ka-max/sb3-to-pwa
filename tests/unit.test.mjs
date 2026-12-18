@@ -94,3 +94,16 @@ test('shortHash: 同じ入力は同じ値・違う入力は違う値', async () 
   assert.notEqual(a, await shortHash(new Uint8Array([1, 2]), 'y'));
   assert.match(a, /^[0-9a-f]{12}$/);
 });
+
+test('publish-pwa のスキルは Grok Build 用と Claude Code 用で同じ', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const a = await readFile(new URL('../.grok/skills/publish-pwa/SKILL.md', import.meta.url), 'utf8');
+  const b = await readFile(new URL('../.claude/skills/publish-pwa/SKILL.md', import.meta.url), 'utf8');
+  assert.equal(a, b);
+});
+
+test('zip の名前: .. や絶対パスは断る', async () => {
+  const { safeEntryName } = await import('../tools/zip.mjs');
+  assert.equal(safeEntryName('icons/icon-192.png'), 'icons/icon-192.png');
+  for (const bad of ['../x', 'a/../../x', '/etc/passwd', 'C:/x', 'a\\..\\x', './x', '']) assert.equal(safeEntryName(bad), null, bad);
+});
